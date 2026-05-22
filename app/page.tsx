@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 export default function Home() {
 
   const [email, setEmail] = useState("");
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
+  const [url, setUrl] = useState("");
+  const [history, setHistory] = useState<string[]>([]);
 
   const analyzeEmail = async () => {
 
-    if (!email) return;
+    if (!email && !url) return;
 
     setLoading(true);
 
@@ -21,12 +24,13 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email }),
+       body: JSON.stringify({ email, url }),
       });
 
       const data = await response.json();
 
       setResult(data.result);
+      setHistory([data.result, ...history].slice(0, 5));
 
     } catch {
 
@@ -40,8 +44,12 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-black text-white flex items-center justify-center px-4 py-10 overflow-x-hidden">
 
-      <div className="max-w-4xl w-full bg-[#111111] border border-green-500 rounded-3xl p-8 overflow-hidden">
-
+     <motion.div
+  initial={{ opacity: 0, y: 40 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.8 }}
+  className="max-w-4xl w-full bg-[#111111] border border-green-500 rounded-3xl p-8 overflow-hidden shadow-[0_0_40px_rgba(0,255,0,0.3)]"
+>
         <h1 className="text-5xl font-bold text-green-400 text-center mb-4">
           🛡️ PhishGuard AI
         </h1>
@@ -56,16 +64,39 @@ export default function Home() {
           placeholder="Paste suspicious email content here..."
           className="w-full h-64 bg-black border border-green-500 rounded-2xl p-5 text-green-300 outline-none resize-none text-lg"
         />
+        <input
+  type="text"
+  value={url}
+  onChange={(e) => setUrl(e.target.value)}
+  placeholder="Paste suspicious URL here..."
+  className="w-full mt-5 bg-black border border-green-500 rounded-2xl p-5 text-green-300 outline-none text-lg"
+/>
 
-        <button
-          onClick={analyzeEmail}
-          className="w-full mt-6 bg-green-500 hover:bg-green-400 text-black font-bold py-4 rounded-2xl text-lg"
-        >
-          {loading ? "Analyzing..." : "Analyze Email"}
-        </button>
+     <button
+  onClick={analyzeEmail}
+  disabled={loading}
+  className="w-full mt-6 bg-green-500 hover:bg-green-400 text-black font-bold py-4 rounded-2xl text-lg flex items-center justify-center gap-4"
+>
+  {loading ? (
+    <>
+      <div className="w-8 h-8 border-[5px] border-red-500 border-t-transparent rounded-full animate-spin"></div>
+
+      <span className="text-black text-xl font-bold">
+        Analyzing...
+      </span>
+    </>
+  ) : (
+    "Analyze Email"
+  )}
+</button>
 
         {result && (
-          <div className="mt-10 bg-black border border-green-500 rounded-2xl p-6">
+         <motion.div
+  initial={{ opacity: 0, scale: 0.9 }}
+  animate={{ opacity: 1, scale: 1 }}
+  transition={{ duration: 0.5 }}
+  className="mt-10 bg-black border border-green-500 rounded-2xl p-6 shadow-[0_0_25px_rgba(0,255,0,0.2)]"
+>
 
             <h2 className="text-3xl text-green-400 font-bold mb-4">
               Analysis Result
@@ -79,11 +110,31 @@ export default function Home() {
               ))}
             </div>
 
-          </div>
+          </motion.div>
         )}
+       {history.length > 0 && (
+  <div className="mt-10 bg-black border border-green-500 rounded-2xl p-6">
 
-      </div>
+    <h2 className="text-3xl text-green-400 font-bold mb-6">
+      Scan History
+    </h2>
 
+    <div className="space-y-4">
+
+      {history.map((item, index) => (
+        <div
+          key={index}
+         className="bg-[#111111] border border-green-500 rounded-xl p-4 text-white whitespace-pre-wrap break-words leading-7"
+        >
+          {item}
+        </div>
+      ))}
+
+    </div>
+
+  </div>
+)}
+</motion.div>
     </main>
   );
 }

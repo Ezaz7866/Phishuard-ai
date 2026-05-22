@@ -2,7 +2,7 @@ export async function POST(req: Request) {
 
   try {
 
-    const { email } = await req.json();
+   const { email, url } = await req.json();
 
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -40,6 +40,9 @@ Do NOT add extra text.
 
 EMAIL:
 ${email}
+
+URL:
+${url}
 `,
             },
           ],
